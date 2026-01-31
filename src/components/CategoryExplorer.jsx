@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Plus, ChevronDown, ChevronUp } from 'lucide-react';
-import { Heart, BookOpen, Moon, TreePine, Utensils, Users, Gift, Minimize2, Home } from 'lucide-react';
-import { categories, suggestedPractices, rhythmLabels } from '../data/practices';
+import {
+  Heart, BookOpen, Moon, TreePine, Utensils, Users, Gift, Home, Music,
+  VolumeX, CheckCircle, Sparkles, MessageCircle, Scale, HeartHandshake,
+  Hand, Ear, Flame, Link, Award, Search, Brain, ListChecks,
+  Smile, Feather, Clock, Star, Shield, Target
+} from 'lucide-react';
+import { categories, suggestedPractices, rhythmLabels, phases } from '../data/practices';
 
 const iconMap = {
   Heart,
@@ -11,24 +16,72 @@ const iconMap = {
   Utensils,
   Users,
   Gift,
-  Minimize2,
-  Home
+  Home,
+  Music,
+  VolumeX,
+  CheckCircle,
+  Sparkles,
+  MessageCircle,
+  Scale,
+  HeartHandshake,
+  HandHeart: HeartHandshake,
+  Handshake: Hand,
+  Ear,
+  Flame,
+  Link,
+  Award,
+  Search,
+  Brain,
+  ListChecks,
+  Smile,
+  Feather,
+  Clock,
+  Star,
+  Shield,
+  Target
 };
 
-const colorClasses = {
-  rose: { bg: 'bg-rose-100', text: 'text-rose-600', border: 'border-rose-200', light: 'bg-rose-50' },
-  amber: { bg: 'bg-amber-100', text: 'text-amber-600', border: 'border-amber-200', light: 'bg-amber-50' },
-  indigo: { bg: 'bg-indigo-100', text: 'text-indigo-600', border: 'border-indigo-200', light: 'bg-indigo-50' },
-  emerald: { bg: 'bg-emerald-100', text: 'text-emerald-600', border: 'border-emerald-200', light: 'bg-emerald-50' },
-  orange: { bg: 'bg-orange-100', text: 'text-orange-600', border: 'border-orange-200', light: 'bg-orange-50' },
-  blue: { bg: 'bg-blue-100', text: 'text-blue-600', border: 'border-blue-200', light: 'bg-blue-50' },
-  teal: { bg: 'bg-teal-100', text: 'text-teal-600', border: 'border-teal-200', light: 'bg-teal-50' },
-  slate: { bg: 'bg-slate-100', text: 'text-slate-600', border: 'border-slate-200', light: 'bg-slate-50' },
-  warmth: { bg: 'bg-warmth-100', text: 'text-warmth-600', border: 'border-warmth-200', light: 'bg-warmth-50' },
+const phaseColors = {
+  foundational: {
+    bg: 'bg-blue-100',
+    text: 'text-blue-600',
+    border: 'border-blue-200',
+    light: 'bg-blue-50',
+    accent: 'bg-blue-500'
+  },
+  freedom: {
+    bg: 'bg-purple-100',
+    text: 'text-purple-600',
+    border: 'border-purple-200',
+    light: 'bg-purple-50',
+    accent: 'bg-purple-500'
+  },
+  family: {
+    bg: 'bg-rose-100',
+    text: 'text-rose-600',
+    border: 'border-rose-200',
+    light: 'bg-rose-50',
+    accent: 'bg-rose-500'
+  },
+  formational: {
+    bg: 'bg-amber-100',
+    text: 'text-amber-600',
+    border: 'border-amber-200',
+    light: 'bg-amber-50',
+    accent: 'bg-amber-500'
+  },
+  fruitful: {
+    bg: 'bg-emerald-100',
+    text: 'text-emerald-600',
+    border: 'border-emerald-200',
+    light: 'bg-emerald-50',
+    accent: 'bg-emerald-500'
+  },
 };
 
 function CategoryExplorer({ onAddPractice, selectedPractices, onNext, onBack }) {
-  const [expandedCategory, setExpandedCategory] = useState(categories[0].id);
+  const [expandedPhase, setExpandedPhase] = useState('foundational');
+  const [expandedCategory, setExpandedCategory] = useState(null);
 
   const getAllSelectedIds = () => {
     return Object.values(selectedPractices).flat().map(p => p.id.split('-').slice(0, 2).join('-'));
@@ -40,6 +93,17 @@ function CategoryExplorer({ onAddPractice, selectedPractices, onNext, onBack }) 
     return selectedIds.some(id => practiceId.startsWith(id.split('-').slice(0, 2).join('-')));
   };
 
+  const getCategoriesForPhase = (phaseId) => {
+    return categories.filter(cat => cat.phase === phaseId);
+  };
+
+  const getSelectedCountForPhase = (phaseId) => {
+    const phaseCategories = getCategoriesForPhase(phaseId);
+    return phaseCategories.reduce((count, cat) => {
+      return count + selectedIds.filter(id => id.startsWith(cat.id)).length;
+    }, 0);
+  };
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
@@ -48,17 +112,66 @@ function CategoryExplorer({ onAddPractice, selectedPractices, onNext, onBack }) 
           Explore Spiritual Practices
         </h2>
         <p className="text-gray-600">
-          Browse through nine categories of spiritual disciplines. Click on practices to add them to your Rule of Life.
+          Browse through the 5 phases of Rhythms. Click on practices to add them to your Rule of Life.
         </p>
       </div>
 
-      {/* Categories Grid */}
+      {/* Phase Tabs */}
+      <div className="flex flex-wrap gap-2 mb-6">
+        {phases.map((phase) => {
+          const colors = phaseColors[phase.id];
+          const isActive = expandedPhase === phase.id;
+          const selectedCount = getSelectedCountForPhase(phase.id);
+
+          return (
+            <button
+              key={phase.id}
+              onClick={() => {
+                setExpandedPhase(phase.id);
+                setExpandedCategory(null);
+              }}
+              className={`
+                px-4 py-2 rounded-lg font-medium text-sm transition-all
+                ${isActive
+                  ? `${colors.accent} text-white shadow-md`
+                  : `${colors.light} ${colors.text} hover:${colors.bg}`
+                }
+              `}
+            >
+              {phase.name}
+              {selectedCount > 0 && (
+                <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${isActive ? 'bg-white/20' : colors.bg}`}>
+                  {selectedCount}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Phase Description */}
+      {expandedPhase && (
+        <div className={`${phaseColors[expandedPhase].light} rounded-xl p-6 mb-6 border ${phaseColors[expandedPhase].border}`}>
+          <h3 className={`font-semibold ${phaseColors[expandedPhase].text} text-lg mb-2`}>
+            {phases.find(p => p.id === expandedPhase)?.name}
+          </h3>
+          <p className="text-gray-600">
+            {phases.find(p => p.id === expandedPhase)?.description}
+          </p>
+          <p className="text-sm text-gray-500 mt-2">
+            {phases.find(p => p.id === expandedPhase)?.weeks} weeks in the Rhythms program
+          </p>
+        </div>
+      )}
+
+      {/* Categories for Selected Phase */}
       <div className="space-y-4 mb-8">
-        {categories.map((category) => {
-          const Icon = iconMap[category.icon];
-          const colors = colorClasses[category.color] || colorClasses.slate;
+        {getCategoriesForPhase(expandedPhase).map((category) => {
+          const Icon = iconMap[category.icon] || Heart;
+          const colors = phaseColors[expandedPhase];
           const isExpanded = expandedCategory === category.id;
           const practices = suggestedPractices[category.id] || [];
+          const categorySelectedCount = selectedIds.filter(id => id.startsWith(category.id)).length;
 
           return (
             <div
@@ -70,21 +183,21 @@ function CategoryExplorer({ onAddPractice, selectedPractices, onNext, onBack }) 
               {/* Category Header */}
               <button
                 onClick={() => setExpandedCategory(isExpanded ? null : category.id)}
-                className="w-full p-6 flex items-center gap-4 text-left"
+                className="w-full p-5 flex items-center gap-4 text-left"
               >
-                <div className={`w-14 h-14 ${colors.bg} rounded-xl flex items-center justify-center flex-shrink-0`}>
-                  <Icon className={`w-7 h-7 ${colors.text}`} />
+                <div className={`w-12 h-12 ${colors.bg} rounded-xl flex items-center justify-center flex-shrink-0`}>
+                  <Icon className={`w-6 h-6 ${colors.text}`} />
                 </div>
 
                 <div className="flex-grow">
-                  <h3 className="text-xl font-semibold text-gray-900">{category.name}</h3>
-                  <p className="text-gray-600 text-sm mt-1">{category.description}</p>
+                  <h3 className="text-lg font-semibold text-gray-900">{category.name}</h3>
+                  <p className="text-gray-600 text-sm mt-0.5">{category.description}</p>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  {selectedIds.filter(id => id.startsWith(category.id)).length > 0 && (
+                  {categorySelectedCount > 0 && (
                     <span className={`${colors.bg} ${colors.text} px-3 py-1 rounded-full text-sm font-medium`}>
-                      {selectedIds.filter(id => id.startsWith(category.id)).length} selected
+                      {categorySelectedCount} selected
                     </span>
                   )}
                   {isExpanded ? (
