@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply antialiased;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-everwell-600 hover:bg-everwell-700 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md;
+  }
+
+  .btn-secondary {
+    @apply bg-sage-100 hover:bg-sage-200 text-sage-800 font-medium py-3 px-6 rounded-lg transition-all duration-200;
+  }
+
+  .btn-outline {
+    @apply border-2 border-everwell-600 text-everwell-600 hover:bg-everwell-50 font-medium py-3 px-6 rounded-lg transition-all duration-200;
+  }
+
+  .card {
+    @apply bg-white rounded-xl shadow-sm border border-gray-100 p-6;
+  }
+
+  .practice-card {
+    @apply bg-white rounded-lg border-2 border-gray-200 p-4 cursor-grab hover:border-everwell-400 hover:shadow-md transition-all duration-200;
+  }
+
+  .practice-card.dragging {
+    @apply opacity-50 cursor-grabbing;
+  }
+
+  .rhythm-zone {
+    @apply min-h-[120px] rounded-lg border-2 border-dashed border-gray-300 p-4 transition-all duration-200;
+  }
+
+  .rhythm-zone.over {
+    @apply border-everwell-500 bg-everwell-50;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-100 rounded-full;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 rounded-full hover:bg-gray-400;
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .print-break {
+    page-break-before: always;
+  }
+}
